@@ -7,7 +7,7 @@ use crate::{
     value::write_value,
 };
 
-pub fn disassemble_chunk<W: std::io::Write>(
+pub fn disassemble_chunk<W: std::io::Write + ?Sized>(
     out: &mut W,
     chunk: &Chunk,
     name: &str,
@@ -22,7 +22,7 @@ pub fn disassemble_chunk<W: std::io::Write>(
     Ok(())
 }
 
-pub fn disassemble_instruction<W: std::io::Write>(
+pub fn disassemble_instruction<W: std::io::Write + ?Sized>(
     out: &mut W,
     chunk: &Chunk,
     offset: i64,
@@ -43,6 +43,7 @@ pub fn disassemble_instruction<W: std::io::Write>(
         Ok(OpCode::OpConstantLong) => {
             long_constant_instruction(out, "OP_CONSTANT_LONG", chunk, offset)
         }
+        Ok(OpCode::OpNegate) => simple_instruction(out, "OP_NEGATE", offset),
         Err(unknown) => {
             writeln!(out, "Unknown opcode {unknown}")?;
             Ok(offset + 1)
@@ -50,7 +51,7 @@ pub fn disassemble_instruction<W: std::io::Write>(
     }
 }
 
-pub fn simple_instruction<W: std::io::Write>(
+pub fn simple_instruction<W: std::io::Write + ?Sized>(
     out: &mut W,
     name: &str,
     offset: i64,
@@ -59,7 +60,7 @@ pub fn simple_instruction<W: std::io::Write>(
     Ok(offset + 1)
 }
 
-pub fn constant_instruction<W: std::io::Write>(
+pub fn constant_instruction<W: std::io::Write + ?Sized>(
     out: &mut W,
     name: &str,
     chunk: &Chunk,
@@ -80,7 +81,7 @@ pub fn constant_instruction<W: std::io::Write>(
     Ok(offset + 2)
 }
 
-pub fn long_constant_instruction<W: std::io::Write>(
+pub fn long_constant_instruction<W: std::io::Write + ?Sized>(
     out: &mut W,
     name: &str,
     chunk: &Chunk,

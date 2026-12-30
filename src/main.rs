@@ -7,7 +7,7 @@ use std::io::stdout;
 // use std::process;
 
 use ferrous_taipan::chunk::Chunk;
-use ferrous_taipan::chunk::OpCode::OpReturn;
+use ferrous_taipan::chunk::OpCode;
 use ferrous_taipan::debug::disassemble_chunk;
 use ferrous_taipan::vm::VM;
 
@@ -28,7 +28,8 @@ fn main() {
     let mut chunk: Chunk = Chunk::new();
 
     chunk.write_constant(1.2f64, 1);
-    chunk.write_chunk(OpReturn, 1);
+    chunk.write_chunk(OpCode::OpNegate, 1);
+    chunk.write_chunk(OpCode::OpReturn, 1);
     disassemble_chunk(&mut stdout(), &chunk, "test chunk").unwrap();
 
     vm.interpret(&chunk).unwrap();

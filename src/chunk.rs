@@ -6,14 +6,13 @@ use crate::value::{Value, ValueArray};
 
 const U24_MAX: u32 = 16777215;
 
-const STACK_MAX: u32 = 256;
-
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpCode {
     OpReturn,
     OpConstant,
     OpConstantLong,
+    OpNegate,
 }
 
 impl TryFrom<u8> for OpCode {
@@ -24,6 +23,7 @@ impl TryFrom<u8> for OpCode {
             0 => Ok(Self::OpReturn),
             1 => Ok(Self::OpConstant),
             2 => Ok(Self::OpConstantLong),
+            3 => Ok(Self::OpNegate),
             other => Err(other),
         }
     }
