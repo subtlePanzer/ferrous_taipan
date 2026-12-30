@@ -5,11 +5,12 @@
 #[cfg(test)]
 
 mod tests {
-    use crate::chunk::{Chunk, OpCode};
-    use crate::debug::disassemble_chunk;
-    use crate::vm::VM;
+    use ferrous_taipan::chunk::{Chunk, OpCode};
+    use ferrous_taipan::debug::disassemble_chunk;
+    use ferrous_taipan::vm::VM;
 
     #[test]
+    #[cfg(feature = "default")]
     fn op_return() {
         let mut chunk: Chunk = Chunk::new();
 
@@ -29,6 +30,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "default")]
     fn op_const() {
         let mut chunk: Chunk = Chunk::new();
 
@@ -47,6 +49,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "default")]
     fn op_const_then_ret() {
         let mut chunk: Chunk = Chunk::new();
 
@@ -67,6 +70,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "default")]
     fn execute_op_const() {
         let mut buf: Vec<u8> = Vec::new();
 
@@ -85,6 +89,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "default")]
     fn negate() {
         let mut buf: Vec<u8> = Vec::new();
         let mut vm: VM = VM::new(&mut buf);
@@ -100,6 +105,5 @@ mod tests {
         let out = String::from_utf8(buf).unwrap();
 
         assert_eq!(out, "-1.2\n")
-
     }
 }

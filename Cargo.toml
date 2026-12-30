@@ -9,3 +9,7 @@ gpoint = "0.3.0"
 [features]
 default = []
 DEBUG_TRACE_EXECUTION = []
+
+[[test]]
+name = "DEBUG_TRACE_EXECUTION_tests"
+required-features = ["DEBUG_TRACE_EXECUTION"]
