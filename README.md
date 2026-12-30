@@ -1,9 +1,8 @@
 # An implementation of the `Taipan` programming language written in Rust ###
 
 ## Primary Author: Riley Lorenz
----
+
 ## Proudly free of GenAI
----
 
 ### Changes from the C/C++ version of `Taipan`:
 * Removed VEXOS-specific features and integrations
