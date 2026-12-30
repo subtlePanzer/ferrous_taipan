@@ -8,3 +8,6 @@ gpoint = "0.3.0"
 
 [build]
 rustflags = "--cfg DEBUG_TRACE_EXECUTION"
+
+[features]
+DEBUG_TRACE_EXECUTION = []

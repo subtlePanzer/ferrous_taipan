@@ -6,6 +6,8 @@ use crate::value::{Value, ValueArray};
 
 const U24_MAX: u32 = 16777215;
 
+const STACK_MAX: u32 = 256;
+
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OpCode {

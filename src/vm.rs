@@ -11,6 +11,7 @@ pub struct VM<'a> {
     pub chunk: Option<&'a Chunk>,
     ip: usize,
     out: &'a mut dyn std::io::Write,
+    stack: Vec<Value>,
 }
 
 pub enum InterpretResult {
@@ -25,6 +26,7 @@ impl<'a> VM<'a> {
             chunk: None,
             ip: 0,
             out: out,
+            stack: Vec::new(),
         }
     }
 
@@ -65,19 +67,44 @@ impl<'a> VM<'a> {
     }
 
     pub fn run(&mut self) -> Result<InterpretResult, std::io::Error> {
+        #[cfg(feature = "DEBUG_TRACE_EXECUTION")]
+        {
+            use crate::debug::disassemble_instruction;
+
+            write!(out, "          ");
+            for slot in self.stack {
+                write!(out, "[ ")?;
+                write_value(out, slot)?;
+                write!(out, " ]");
+            }
+            write!(out, "\n");
+
+            disassemble_instruction(
+                self.out,
+                self.chunk.expect("Disassemble chunk"),
+                self.ip as i64,
+            );
+        }
+
         loop {
             let instruction = self.read_byte().try_into();
             match instruction {
-                Ok(OpCode::OpReturn) => return Ok(InterpretResult::InterpretOk),
+                Ok(OpCode::OpReturn) => {
+                    write_value(self.out, self.stack.pop().expect("Bad expect"))?;
+                    write!(self.out, "\n")?;
+                    return Ok(InterpretResult::InterpretOk);
+                }
                 Ok(OpCode::OpConstant) => {
                     let constant: Value = self.read_constant() as f64;
                     write_value(self.out, constant)?;
                     write!(self.out, "\n")?;
+                    self.stack.push(constant);
                 }
                 Ok(OpCode::OpConstantLong) => {
                     let constant: Value = self.read_long_constant() as f64;
                     write_value(self.out, constant)?;
                     write!(self.out, "\n")?;
+                    self.stack.push(constant);
                 }
                 Err(e) => {
                     eprintln!("Unknown Instruction: {e}");
