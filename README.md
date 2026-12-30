@@ -15,19 +15,19 @@ Changes from the C/C++ version of `Taipan`:
 * (Planned) Intermediate representation or optimising compiler
 
 TODO:
-[X] Setup basic structure and implement basic VM
-[ ] Implement compiler
-[ ] Implement cross-compilation to IR
-[ ] Compiler optimisations
-[ ] VM interrupts
-[ ] Garbage collection
-[ ] Full instruction-set from legacy `Taipan`
-[ ] Full compliance with legacy `Taipan`
-[ ] Write standard library
-[ ] Integrate more data structures
-[ ] Add OOP support (Classes + Inheritance)
+- [X] Setup basic structure and implement basic VM
+- [ ] Implement compiler
+- [ ] Implement cross-compilation to IR
+- [ ] Compiler optimisations
+- [ ] VM interrupts
+- [ ] Garbage collection
+- [ ] Full instruction-set from legacy `Taipan`
+- [ ] Full compliance with legacy `Taipan`
+- [ ] Write standard library
+- [ ] Integrate more data structures
+- [ ] Add OOP support (Classes + Inheritance)
 
-[X] >80% code coverage
+- [X] >80% code coverage
 
 ---
 Taipan and Ferrous Taipan, along with related materials including source code, scripts, documents, etc are (c) Riley Lorenz 2027
