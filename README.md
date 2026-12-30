@@ -1,11 +1,11 @@
-### An implementation of the `Taipan` programming language written in Rust ###
+# An implementation of the `Taipan` programming language written in Rust ###
 
 ## Primary Author: Riley Lorenz
 ---
 ## Proudly free of GenAI
 ---
 
-Changes from the C/C++ version of `Taipan`:
+### Changes from the C/C++ version of `Taipan`:
 * Removed VEXOS-specific features and integrations
 * Better internal bounds handling preventing hypothetical edge-case errors
 * Better memory safety
@@ -14,7 +14,7 @@ Changes from the C/C++ version of `Taipan`:
 * (Planned) Added OOP support
 * (Planned) Intermediate representation or optimising compiler
 
-TODO:
+### TODO:
 - [X] Setup basic structure and implement basic VM
 - [ ] Implement compiler
 - [ ] Implement cross-compilation to IR
