@@ -6,8 +6,6 @@ edition = "2024"
 [dependencies]
 gpoint = "0.3.0"
 
-[build]
-rustflags = "--cfg DEBUG_TRACE_EXECUTION"
-
 [features]
+default = []
 DEBUG_TRACE_EXECUTION = []

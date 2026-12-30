@@ -67,44 +67,44 @@ impl<'a> VM<'a> {
     }
 
     pub fn run(&mut self) -> Result<InterpretResult, std::io::Error> {
-        #[cfg(feature = "DEBUG_TRACE_EXECUTION")]
-        {
-            use crate::debug::disassemble_instruction;
-
-            write!(out, "          ");
-            for slot in self.stack {
-                write!(out, "[ ")?;
-                write_value(out, slot)?;
-                write!(out, " ]");
-            }
-            write!(out, "\n");
-
-            disassemble_instruction(
-                self.out,
-                self.chunk.expect("Disassemble chunk"),
-                self.ip as i64,
-            );
-        }
-
         loop {
+            #[cfg(feature = "DEBUG_TRACE_EXECUTION")]
+            {
+                use crate::debug::disassemble_instruction;
+
+                write!(self.out, "          ")?;
+                for slot in &self.stack {
+                    write!(self.out, "[ ")?;
+                    write_value(self.out, *slot)?;
+                    write!(self.out, " ]")?;
+                }
+                write!(self.out, "\n")?;
+
+                disassemble_instruction(
+                    self.out,
+                    self.chunk.expect("Disassemble chunk"),
+                    self.ip as i64,
+                )?;
+            }
+
             let instruction = self.read_byte().try_into();
             match instruction {
                 Ok(OpCode::OpReturn) => {
-                    write_value(self.out, self.stack.pop().expect("Bad expect"))?;
+                    write_value(self.out, self.stack.pop().expect("Bad expect"))?; // bad code could put a return before a push, but this is temp
                     write!(self.out, "\n")?;
                     return Ok(InterpretResult::InterpretOk);
                 }
                 Ok(OpCode::OpConstant) => {
                     let constant: Value = self.read_constant() as f64;
-                    write_value(self.out, constant)?;
-                    write!(self.out, "\n")?;
                     self.stack.push(constant);
                 }
                 Ok(OpCode::OpConstantLong) => {
                     let constant: Value = self.read_long_constant() as f64;
-                    write_value(self.out, constant)?;
-                    write!(self.out, "\n")?;
                     self.stack.push(constant);
+                }
+                Ok(OpCode::OpNegate) => {
+                    let val: Value = self.stack.pop().expect("Pop the top of the stack");
+                    self.stack.push(-val);
                 }
                 Err(e) => {
                     eprintln!("Unknown Instruction: {e}");
