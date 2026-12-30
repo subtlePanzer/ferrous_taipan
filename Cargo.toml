@@ -11,5 +11,5 @@ default = []
 DEBUG_TRACE_EXECUTION = []
 
 [[test]]
-name = "DEBUG_TRACE_EXECUTION_tests"
-required-features = ["DEBUG_TRACE_EXECUTION"]
+name = "debug_trace_execution_tests"
+required-features = ["debug_trace_execution"]
