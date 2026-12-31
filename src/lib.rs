@@ -5,6 +5,7 @@
 pub mod chunk;
 pub mod compiler;
 pub mod debug;
+pub mod scanner;
 pub mod utils;
 pub mod value;
 pub mod vm;
@@ -13,11 +14,12 @@ use std::{
     io::{
         self,
         ErrorKind::{NotFound, PermissionDenied},
+        stdout,
     },
     process,
 };
 
-use crate::compiler::{Compiler};
+use crate::compiler::Compiler;
 use crate::vm::InterpretResult;
 
 pub fn repl<W: std::io::Write>(out: &mut W) -> Result<(), std::io::Error> {
@@ -86,7 +88,8 @@ pub fn run_file(path: String) {
 }
 
 fn interpret(src: &str, compiler: &mut impl Compiler) -> InterpretResult {
-    compiler.compile(src);
+    let mut out = stdout();
+    compiler.compile(&mut out, src);
 
     todo!()
 }
