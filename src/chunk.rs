@@ -13,6 +13,10 @@ pub enum OpCode {
     OpConstant,
     OpConstantLong,
     OpNegate,
+    OpAdd,
+    OpSubtract,
+    OpMultiply,
+    OpDivide,
 }
 
 impl TryFrom<u8> for OpCode {
@@ -24,6 +28,10 @@ impl TryFrom<u8> for OpCode {
             1 => Ok(Self::OpConstant),
             2 => Ok(Self::OpConstantLong),
             3 => Ok(Self::OpNegate),
+            4 => Ok(Self::OpAdd),
+            5 => Ok(Self::OpSubtract),
+            6 => Ok(Self::OpMultiply),
+            7 => Ok(Self::OpDivide),
             other => Err(other),
         }
     }

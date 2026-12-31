@@ -106,6 +106,30 @@ impl<'a> VM<'a> {
                     let val: Value = self.stack.pop().expect("Pop the top of the stack");
                     self.stack.push(-val);
                 }
+                Ok(OpCode::OpAdd) => {
+                        let b = self.stack.pop().expect("Bad expect");
+                        let a = self.stack.pop().expect("Bad expect");
+
+                        self.stack.push(a + b);
+                }
+                Ok(OpCode::OpSubtract) => {
+                        let b = self.stack.pop().expect("Bad expect");
+                        let a = self.stack.pop().expect("Bad expect");
+
+                        self.stack.push(a - b);
+                }
+                Ok(OpCode::OpMultiply) => {
+                        let b = self.stack.pop().expect("Bad expect");
+                        let a = self.stack.pop().expect("Bad expect");
+
+                        self.stack.push(a * b);
+                }
+                Ok(OpCode::OpDivide) => {
+                        let b = self.stack.pop().expect("Bad expect");
+                        let a = self.stack.pop().expect("Bad expect");
+
+                        self.stack.push(a / b);
+                }
                 Err(e) => {
                     eprintln!("Unknown Instruction: {e}");
                 }

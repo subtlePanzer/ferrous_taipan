@@ -44,6 +44,10 @@ pub fn disassemble_instruction<W: std::io::Write + ?Sized>(
             long_constant_instruction(out, "OP_CONSTANT_LONG", chunk, offset)
         }
         Ok(OpCode::OpNegate) => simple_instruction(out, "OP_NEGATE", offset),
+        Ok(OpCode::OpAdd) => simple_instruction(out, "OP_NEGATE", offset),
+        Ok(OpCode::OpSubtract) => simple_instruction(out, "OP_SUBTRACT", offset),
+        Ok(OpCode::OpMultiply) => simple_instruction(out, "OP_MULTIPLY", offset),
+        Ok(OpCode::OpDivide) => simple_instruction(out, "OP_DIVIDE", offset),
         Err(unknown) => {
             writeln!(out, "Unknown opcode {unknown}")?;
             Ok(offset + 1)
