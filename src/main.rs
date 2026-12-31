@@ -2,54 +2,50 @@
 // 'Ferrous Taipan' language - (c) 2027 Riley Lorenz
 // -----------------------------------------------------------------------------
 
-// use std::env;
-use std::io::stdout;
-// use std::process;
-
-use ferrous_taipan::chunk::Chunk;
-use ferrous_taipan::chunk::OpCode;
-use ferrous_taipan::debug::disassemble_chunk;
-use ferrous_taipan::vm::VM;
+use ferrous_taipan::repl;
+use ferrous_taipan::run_file;
+use std::env;
+use std::process;
 
 fn main() {
-    //     let args: Vec<String> = env::args().collect();
+    let config = Config::build(env::args()).unwrap_or_else(|err| {
+        eprintln!("Problem parsing arguments: {err}");
+        process::exit(1);
+    });
 
-    //     let config = Config::build(&args).unwrap_or_else(|err| {
-    //         eprintln!("Problem parsing arguments: {err}");
-    //         process::exit(1);
-    //     });
-
-    //     // use config
-
-    let mut binding = stdout();
-
-    let mut vm: VM = VM::new(&mut binding);
-
-    let mut chunk: Chunk = Chunk::new();
-
-    chunk.write_constant(1.2f64, 1);
-    chunk.write_constant(3.4f64, 1);
-
-    chunk.write_chunk(OpCode::OpAdd, 1);
-
-    chunk.write_constant(5.6f64, 1);
-    chunk.write_chunk(OpCode::OpDivide, 1);
-
-    chunk.write_chunk(OpCode::OpNegate, 1);
-    chunk.write_chunk(OpCode::OpReturn, 1);
-    disassemble_chunk(&mut stdout(), &chunk, "test chunk").unwrap();
-
-    vm.interpret(&chunk).unwrap();
+    match config.src {
+        Some(src_str) => {
+            run_file(src_str);
+        }
+        None => {
+            repl();
+        }
+    };
 }
 
-// struct Config {}
+struct Config {
+    src: Option<String>,
+}
 
-// impl Config {
-//     fn build(args: &[String]) -> Result<Config, &'static str> {
-//         if args.len() > 1 {
-//             println!("Usage: clox [script]");
-//         }
+impl Config {
+    fn build(mut args: impl Iterator<Item = String>) -> Result<Config, &'static str> {
+        args.next();
 
-//         Ok(Config {})
-//     }
-// }
+        let src: Option<String> = match args.next() {
+            Some(arg) => Some(arg),
+            None => None,
+        };
+
+        match args.next() {
+            Some(_) => {
+                println!("Usage: clox [script]");
+                std::process::exit(64);
+            }
+            None => {
+                ();
+            }
+        }
+
+        Ok(Config { src: src })
+    }
+}
