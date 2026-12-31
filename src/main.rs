@@ -28,6 +28,13 @@ fn main() {
     let mut chunk: Chunk = Chunk::new();
 
     chunk.write_constant(1.2f64, 1);
+    chunk.write_constant(3.4f64, 1);
+
+    chunk.write_chunk(OpCode::OpAdd, 1);
+
+    chunk.write_constant(5.6f64, 1);
+    chunk.write_chunk(OpCode::OpDivide, 1);
+
     chunk.write_chunk(OpCode::OpNegate, 1);
     chunk.write_chunk(OpCode::OpReturn, 1);
     disassemble_chunk(&mut stdout(), &chunk, "test chunk").unwrap();
