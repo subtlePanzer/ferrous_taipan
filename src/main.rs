@@ -5,21 +5,31 @@
 use ferrous_taipan::repl;
 use ferrous_taipan::run_file;
 use std::env;
+use std::io::ErrorKind;
+use std::io::stdout;
 use std::process;
 
 fn main() {
     let config = Config::build(env::args()).unwrap_or_else(|err| {
         eprintln!("Problem parsing arguments: {err}");
-        process::exit(1);
+        process::exit(70);
     });
 
     match config.src {
         Some(src_str) => {
             run_file(src_str);
         }
-        None => {
-            repl();
-        }
+        None => match repl(&mut stdout()) {
+            Ok(_) => return,
+            Err(err) => {
+                if err.kind() == ErrorKind::BrokenPipe {
+                    process::exit(0);
+                } else {
+                        eprintln!("An I/O error of type {:?} occurred.", err.kind());
+                        process::exit(74);
+                }
+            }
+        },
     };
 }
 

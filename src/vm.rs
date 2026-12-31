@@ -15,9 +15,9 @@ pub struct VM<'a> {
 }
 
 pub enum InterpretResult {
-    InterpretOk,
-    InterpretCompileError,
-    InterpretRuntimeError,
+    Ok,
+    CompileError,
+    RuntimeError,
 }
 
 impl<'a> VM<'a> {
@@ -92,7 +92,7 @@ impl<'a> VM<'a> {
                 Ok(OpCode::OpReturn) => {
                     write_value(self.out, self.stack.pop().expect("Bad expect"))?; // bad code could put a return before a push, but this is temp
                     write!(self.out, "\n")?;
-                    return Ok(InterpretResult::InterpretOk);
+                    return Ok(InterpretResult::Ok);
                 }
                 Ok(OpCode::OpConstant) => {
                     let constant: Value = self.read_constant() as f64;
