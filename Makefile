@@ -1,3 +1,3 @@
 test:
 	cargo test
-	cargo test --test DEBUG_TRACE_EXECUTION_tests --features DEBUG_TRACE_EXECUTION
+	cargo test --test debug_trace_execution --features debug_trace_execution
