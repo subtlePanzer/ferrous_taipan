@@ -17,8 +17,8 @@ use std::{
     process,
 };
 
+use crate::compiler::{Compiler};
 use crate::vm::InterpretResult;
-use crate::compiler::Compiler;
 
 pub fn repl<W: std::io::Write>(out: &mut W) -> Result<(), std::io::Error> {
     let mut line_in = String::new();
@@ -35,7 +35,8 @@ pub fn repl<W: std::io::Write>(out: &mut W) -> Result<(), std::io::Error> {
             break;
         }
 
-        interpret(&line_in);
+        let mut compiler: compiler::StackCompiler = compiler::StackCompiler::new();
+        interpret(&line_in, &mut compiler);
     }
 
     Ok(())
@@ -64,7 +65,9 @@ pub fn run_file(path: String) {
             }
         },
         Ok(src) => {
-            let result: InterpretResult = interpret(&src);
+            let mut compiler: compiler::StackCompiler = compiler::StackCompiler::new();
+
+            let result: InterpretResult = interpret(&src, &mut compiler);
 
             match result {
                 InterpretResult::CompileError => {
@@ -82,9 +85,7 @@ pub fn run_file(path: String) {
     }
 }
 
-fn interpret(src: &str) -> InterpretResult {
-    let mut compiler: Compiler = compiler::Compiler::new();
-    
+fn interpret(src: &str, compiler: &mut impl Compiler) -> InterpretResult {
     compiler.compile(src);
 
     todo!()
