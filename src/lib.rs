@@ -3,6 +3,7 @@
 // -----------------------------------------------------------------------------
 
 pub mod chunk;
+pub mod compiler;
 pub mod debug;
 pub mod utils;
 pub mod value;
@@ -17,6 +18,7 @@ use std::{
 };
 
 use crate::vm::InterpretResult;
+use crate::compiler::Compiler;
 
 pub fn repl<W: std::io::Write>(out: &mut W) -> Result<(), std::io::Error> {
     let mut line_in = String::new();
@@ -81,5 +83,9 @@ pub fn run_file(path: String) {
 }
 
 fn interpret(src: &str) -> InterpretResult {
+    let mut compiler: Compiler = compiler::Compiler::new();
+    
+    compiler.compile(src);
+
     todo!()
 }
