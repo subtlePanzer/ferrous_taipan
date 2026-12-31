@@ -68,7 +68,7 @@ impl<'a> VM<'a> {
 
     pub fn run(&mut self) -> Result<InterpretResult, std::io::Error> {
         loop {
-            #[cfg(feature = "DEBUG_TRACE_EXECUTION")]
+            #[cfg(feature = "debug_trace_execution")]
             {
                 use crate::debug::disassemble_instruction;
 
