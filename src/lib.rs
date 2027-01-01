@@ -12,7 +12,6 @@ pub mod vm;
 
 use std::{
     io::{
-        self,
         ErrorKind::{NotFound, PermissionDenied},
         stdout,
     },
@@ -22,17 +21,25 @@ use std::{
 use crate::compiler::Compiler;
 use crate::vm::InterpretResult;
 
-pub fn repl<W: std::io::Write>(out: &mut W) -> Result<(), std::io::Error> {
+pub fn repl<W: std::io::Write, R: std::io::BufRead>(
+    out: &mut W,
+    input: &mut R,
+) -> Result<(), std::io::Error> {
     let mut line_in = String::new();
 
     loop {
         write!(out, "> ")?;
+        out.flush()?;
 
-        io::stdin()
+        line_in.clear();
+
+        input
             .read_line(&mut line_in)
             .expect("Try read line for repl"); // Double check if this needs expect
 
-        if line_in.len() == 0 {
+        line_in = line_in.replace(&['\n', '\r', '\t'][..], "");
+
+        if line_in.chars().count() == 0 {
             write!(out, "\n")?;
             break;
         }
@@ -88,8 +95,8 @@ pub fn run_file(path: String) {
 }
 
 fn interpret(src: &str, compiler: &mut impl Compiler) -> InterpretResult {
-    let mut out = stdout();
+    let mut out = stdout().lock();
     compiler.compile(&mut out, src);
 
-    todo!()
+    InterpretResult::Ok
 }

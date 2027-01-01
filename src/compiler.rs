@@ -26,7 +26,7 @@ impl Compiler for StackCompiler {
         loop {
             let token: Token = self.scanner.scan_next_token();
             if token.line != line {
-                write!(out, "{:>4}", token.line).expect("Write to console");
+                write!(out, "{:>4} ", token.line).expect("Write to console");
                 line = token.line;
             } else {
                 write!(out, "   | ").expect("Write to console");

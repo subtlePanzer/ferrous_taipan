@@ -6,7 +6,7 @@ use ferrous_taipan::repl;
 use ferrous_taipan::run_file;
 use std::env;
 use std::io::ErrorKind;
-use std::io::stdout;
+use std::io::{stdin, stdout};
 use std::process;
 
 fn main() {
@@ -19,14 +19,14 @@ fn main() {
         Some(src_str) => {
             run_file(src_str);
         }
-        None => match repl(&mut stdout()) {
+        None => match repl(&mut stdout().lock(), &mut stdin().lock()) {
             Ok(_) => return,
             Err(err) => {
                 if err.kind() == ErrorKind::BrokenPipe {
                     process::exit(0);
                 } else {
-                        eprintln!("An I/O error of type {:?} occurred.", err.kind());
-                        process::exit(74);
+                    eprintln!("An I/O error of type {:?} occurred.", err.kind());
+                    process::exit(74);
                 }
             }
         },

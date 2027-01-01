@@ -76,16 +76,25 @@ pub struct Token {
     pub token_type: TokenType,
 }
 
-fn is_digit(c: char) -> bool {
-    c >= '0' && c <= '9'
+fn is_digit(c: Option<char>) -> bool {
+    match c {
+        Some(c) => c >= '0' && c <= '9',
+        None => false,
+    }
 }
 
-fn is_alpha(c: char) -> bool {
-    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'
+fn is_alpha(c: Option<char>) -> bool {
+    match c {
+        Some(c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_',
+        None => false,
+    }
 }
 
-fn is_alphanumeric(c: char) -> bool {
-    is_digit(c) || is_alpha(c)
+fn is_alphanumeric(c: Option<char>) -> bool {
+    match c {
+        Some(_) => is_digit(c) || is_alpha(c),
+        None => false,
+    }
 }
 
 impl Scanner {
@@ -113,7 +122,7 @@ impl Scanner {
             return self.make_token(TokenType::EOF);
         }
 
-        let c: char = self.advance_char();
+        let c = self.advance_char();
 
         if is_digit(c) {
             return self.make_number();
@@ -123,7 +132,7 @@ impl Scanner {
             return self.make_identifier();
         }
 
-        match c {
+        match c.expect("Get next char") {
             '(' => self.make_token(TokenType::LeftParen),
             ')' => self.make_token(TokenType::RightParen),
             '{' => self.make_token(TokenType::LeftBrace),
@@ -213,7 +222,7 @@ impl Scanner {
         }
     }
 
-    fn advance_char(&mut self) -> char {
+    fn advance_char(&mut self) -> Option<char> {
         self.current += 1;
 
         self.src
@@ -221,12 +230,11 @@ impl Scanner {
             .expect("Get src")
             .chars()
             .nth(self.current - 1)
-            .expect("Get nth char")
     }
 
     fn match_next(&mut self, c: char) -> bool {
         if self.is_at_end() {
-            return true;
+            return false;
         }
 
         let next = self
@@ -248,18 +256,18 @@ impl Scanner {
 
     fn skip_ws(&mut self) {
         loop {
-            let c: char = self.peek();
+            let c = self.peek();
             match c {
-                ' ' | '\r' | '\t' => {
+                Some(' ') | Some('\r') | Some('\t') => {
                     self.advance_char();
                 }
-                '\n' => {
+                Some('\n') => {
                     self.line += 1;
                     self.advance_char();
                 }
-                '/' => {
-                    if self.peek_next() == '/' {
-                        while self.peek() != '\n' && !self.is_at_end() {
+                Some('/') => {
+                    if self.peek_next() == Some('/') {
+                        while self.peek() != Some('\n') && self.peek() != None {
                             self.advance_char();
                         }
                     } else {
@@ -271,32 +279,26 @@ impl Scanner {
         }
     }
 
-    fn peek(&self) -> char {
+    fn peek(&self) -> Option<char> {
         self.src
             .as_deref()
             .expect("Get src")
             .chars()
             .nth(self.current)
-            .expect("Get curr char")
     }
 
-    fn peek_next(&self) -> char {
-        if self.is_at_end() {
-            '\0'
-        } else {
-            self.src
-                .as_deref()
-                .expect("Get source")
-                .chars()
-                .nth(self.current + 1)
-                .expect("Get next char")
-        }
+    fn peek_next(&self) -> Option<char> {
+        self.src
+            .as_deref()
+            .expect("Get source")
+            .chars()
+            .nth(self.current + 1)
     }
 
     fn make_string_token(&mut self) -> Token {
         // TODO: String interpolation
-        while self.peek() != '"' && !self.is_at_end() {
-            if self.peek() == '\n' {
+        while self.peek() != Some('"') && self.peek() != None {
+            if self.peek() == Some('\n') {
                 self.line += 1;
                 self.advance_char();
             }
@@ -323,7 +325,7 @@ impl Scanner {
             self.advance_char();
         }
 
-        if self.peek() == '.' && is_digit(self.peek_next()) {
+        if self.peek() == Some('.') && is_digit(self.peek_next()) {
             self.advance_char();
 
             while is_digit(self.peek()) {
