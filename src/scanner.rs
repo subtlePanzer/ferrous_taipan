@@ -21,8 +21,10 @@ pub enum TokenType {
     Minus,
     Plus,
     Semicolon,
+    Colon,
     Slash,
     Star,
+    Question,
 
     // One or two character tokens.
     Bang,
@@ -30,8 +32,10 @@ pub enum TokenType {
     Eq,
     EqEq,
     GT,
+    RightShift,
     GTEq,
     LT,
+    LeftShift,
     LTEq,
 
     // Literals.
@@ -69,6 +73,18 @@ pub struct Token {
     pub token_type: TokenType,
 }
 
+fn is_digit(c: char) -> bool {
+    c >= '0' && c <= '9'
+}
+
+fn is_alpha(c: char) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_'
+}
+
+fn is_alphanumeric(c: char) -> bool {
+    is_digit(c) || is_alpha(c)
+}
+
 impl Scanner {
     pub fn new() -> Scanner {
         Scanner {
@@ -78,6 +94,90 @@ impl Scanner {
             line: 0,
 
             is_init: false,
+        }
+    }
+
+    pub fn scan_next_token(&mut self) -> Token {
+        if !self.is_init {
+            panic!("Uninitialised scanner"); // handle more gracefully in case user does this
+        }
+
+        self.skip_ws();
+
+        self.start = self.current;
+
+        if self.is_at_end() {
+            return self.make_token(TokenType::EOF);
+        }
+
+        let c: char = self.advance_char();
+
+        if is_digit(c) {
+            return self.make_number();
+        }
+
+        if is_alpha(c) {
+            return self.make_identifier();
+        }
+
+        match c {
+            '(' => self.make_token(TokenType::LeftParen),
+            ')' => self.make_token(TokenType::RightParen),
+            '{' => self.make_token(TokenType::LeftBrace),
+            '}' => self.make_token(TokenType::RightBrace),
+            ';' => self.make_token(TokenType::Semicolon),
+            ':' => self.make_token(TokenType::Colon),
+            ',' => self.make_token(TokenType::Comma),
+            '.' => self.make_token(TokenType::Dot),
+            '-' => self.make_token(TokenType::Minus),
+            '+' => self.make_token(TokenType::Plus),
+            '/' => self.make_token(TokenType::Slash),
+            '*' => self.make_token(TokenType::Star),
+            '?' => self.make_token(TokenType::Question),
+
+            '!' => {
+                let does_next_match: bool = self.match_next('=');
+                self.make_token(if does_next_match {
+                    TokenType::BangEq
+                } else {
+                    TokenType::Bang
+                })
+            }
+            '=' => {
+                let does_next_match: bool = self.match_next('=');
+                self.make_token(if does_next_match {
+                    TokenType::EqEq
+                } else {
+                    TokenType::Eq
+                })
+            }
+            '<' => {
+                let does_match_eq: bool = self.match_next('=');
+                let does_match_lt: bool = self.match_next('<');
+                self.make_token(if does_match_eq {
+                    TokenType::LTEq
+                } else if does_match_lt {
+                    TokenType::LeftShift
+                } else {
+                        TokenType::LT
+                })
+            }
+            '>' => {
+                let does_match_eq: bool = self.match_next('=');
+                let does_match_gt: bool = self.match_next('>');
+
+                self.make_token(if does_match_eq {
+                    TokenType::GTEq
+                } else if does_match_gt{
+                    TokenType::RightShift
+                } else {
+                        TokenType::GT
+                })
+            }
+
+            '"' => self.make_string_token(),
+
+            _ => self.error_token("Unexpected character."),
         }
     }
 
@@ -110,19 +210,100 @@ impl Scanner {
         }
     }
 
-    pub fn scan_next_token(&mut self) -> Token {
-        // temp pub
-        if !self.is_init {
-            panic!("Uninitialised scanner"); // handle more gracefully in case user does this
+    fn advance_char(&mut self) -> char {
+        self.current += 1;
+
+        self.src
+            .as_deref()
+            .expect("Get src")
+            .chars()
+            .nth(self.current - 1)
+            .expect("Get nth char")
+    }
+
+    fn match_next(&mut self, c: char) -> bool {
+        if self.is_at_end() {
+            return true;
         }
 
-        self.start = self.current;
+        let next = self
+            .src
+            .as_deref()
+            .expect("Get src")
+            .chars()
+            .nth(self.current - 1)
+            .expect("Get curr char");
+
+        if next != c {
+            return false;
+        }
+
+        self.current += 1;
+
+        true
+    }
+
+    fn skip_ws(&mut self) {
+        loop {
+            let c: char = self.peek();
+            match c {
+                ' ' | '\r' | '\t' => {
+                    self.advance_char();
+                }
+                '\n' => {
+                    self.line += 1;
+                    self.advance_char();
+                }
+                '/' => {
+                    if self.peek_next() == '/' {
+                        while self.peek() != '\n' && !self.is_at_end() {
+                            self.advance_char();
+                        }
+                    } else {
+                        return;
+                    }
+                }
+                _ => return,
+            }
+        }
+    }
+
+    fn peek(&self) -> char {
+        self.src
+            .as_deref()
+            .expect("Get src")
+            .chars()
+            .nth(self.current)
+            .expect("Get curr char")
+    }
+
+    fn peek_next(&self) -> char {
+        if self.is_at_end() {
+            '\0'
+        } else {
+            self.src
+                .as_deref()
+                .expect("Get source")
+                .chars()
+                .nth(self.current + 1)
+                .expect("Get next char")
+        }
+    }
+
+    fn make_string_token(&mut self) -> Token {
+        // TODO: String interpolation
+        while self.peek() != '"' && !self.is_at_end() {
+            if self.peek() == '\n' {
+                self.line += 1;
+                self.advance_char();
+            }
+        }
 
         if self.is_at_end() {
-            return self.make_token(TokenType::EOF);
+            self.error_token("Unterminated string.")
+        } else {
+            self.make_token(TokenType::String)
         }
-
-        self.error_token("Unexpected character.")
     }
 
     pub fn init_scanner(&mut self, src: &str) {
@@ -132,5 +313,106 @@ impl Scanner {
         self.line = 1;
 
         self.is_init = true;
+    }
+
+    fn make_number(&mut self) -> Token {
+        while is_digit(self.peek()) {
+            self.advance_char();
+        }
+
+        if self.peek() == '.' && is_digit(self.peek_next()) {
+            self.advance_char();
+
+            while is_digit(self.peek()) {
+                self.advance_char();
+            }
+        }
+
+        self.make_token(TokenType::Number)
+    }
+
+    fn make_identifier(&mut self) -> Token {
+        while is_alphanumeric(self.peek()) {
+            self.advance_char();
+        }
+
+        self.make_token(self.get_identifier_type())
+    }
+
+    fn get_identifier_type(&self) -> TokenType {
+        match self.get_start_char(0) {
+            'a' => self.check_keyword(1, 2, "nd", TokenType::And),
+            'c' => self.check_keyword(1, 4, "lass", TokenType::Class),
+            'e' => self.check_keyword(1, 3, "lse", TokenType::Else),
+            'i' => self.check_keyword(1, 1, "f", TokenType::If),
+            'n' => self.check_keyword(1, 2, "il", TokenType::Nil),
+            'o' => self.check_keyword(1, 1, "r", TokenType::Or),
+            'p' => self.check_keyword(1, 4, "rint", TokenType::Print),
+            'r' => self.check_keyword(1, 5, "eturn", TokenType::Return),
+            's' => self.check_keyword(1, 4, "uper", TokenType::Super),
+            'v' => self.check_keyword(1, 2, "ar", TokenType::Var),
+            'w' => self.check_keyword(1, 4, "hile", TokenType::While),
+
+            'f' => {
+                if self.current - self.start > 1 {
+                    match self.get_start_char(1) {
+                        'a' => self.check_keyword(2, 3, "lse", TokenType::False),
+                        'o' => self.check_keyword(2, 1, "r", TokenType::For),
+                        'u' => self.check_keyword(2, 1, "n", TokenType::Fun),
+
+                        _ => TokenType::Identifier,
+                    }
+                } else {
+                    TokenType::Identifier
+                }
+            }
+
+            't' => {
+                if self.current - self.start > 1 {
+                    match self.get_start_char(1) {
+                        'h' => self.check_keyword(2, 2, "is", TokenType::This),
+                        'r' => self.check_keyword(2, 2, "ue", TokenType::True),
+
+                        _ => TokenType::Identifier,
+                    }
+                } else {
+                    TokenType::Identifier
+                }
+            }
+
+            _ => TokenType::Identifier,
+        }
+    }
+
+    fn get_start_char(&self, offset: usize) -> char {
+        self.src
+            .as_deref()
+            .expect("Get source")
+            .chars()
+            .nth(self.start + offset)
+            .expect("Get start character of lexeme")
+    }
+
+    fn check_keyword(
+        &self,
+        start: usize,
+        length: usize,
+        rest: &str,
+        token_type: TokenType,
+    ) -> TokenType {
+        let slice: String = self
+            .src
+            .as_deref()
+            .expect("Get source")
+            .chars()
+            .skip(start)
+            .take(length)
+            .collect();
+
+        if self.current - self.start == start + length && slice == rest {
+            token_type
+        } else {
+            TokenType::Identifier
+        }
     }
 }

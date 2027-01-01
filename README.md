@@ -11,7 +11,9 @@
 * Support for embedding/calling from external code
 * Eliminated static VM design, allowing parallel instances to execute simultaneously
 * (Planned) Register based bytecode
-* (Planned) Added OOP support
+* (Planned) Reimplement the deprecated ternary conditional (?:)
+* (Planned) Bitwise operations
+* (Planned) Add OOP support
 * (Planned) Intermediate representation or optimising compiler
 
 ### TODO:
